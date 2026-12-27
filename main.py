@@ -1,29 +1,31 @@
-#!/usr/bin/env python3
-"""Your Fridge's Funniest One-Line Complaint About You."""
+"""Emit the fridge's one-line complaint about its owner."""
 
-import os
+from pathlib import Path
 
 ENTRY = (
     "You open me twelve times a night hoping new food spawned, "
     "then sigh at the leftovers like I forgot to buy groceries."
 )
+DESTINATION = Path("/output/entry.txt")
 
 
-def validate(entry: str) -> None:
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(entry) + 1 <= 280:
-        raise ValueError("entry plus line end must be 1-280 characters")
-    if not entry.strip():
-        raise ValueError("entry must not be only whitespace")
-    entry.encode("utf-8")
+def check(line: str) -> str:
+    """Return the line unchanged, or fail loudly if it breaks the rules."""
+    if line.strip() == "":
+        raise ValueError("complaint cannot be blank")
+    if "\n" in line or "\r" in line:
+        raise ValueError("complaint must fit on one line")
+    total = len(line) + 1  # the trailing line end counts too
+    if total < 1 or total > 280:
+        raise ValueError(f"length with line end must be 1-280, got {total}")
+    line.encode("utf-8")  # must round-trip as UTF-8
+    return line
 
 
 def main() -> None:
-    validate(ENTRY)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTRY + "\n")
+    text = check(ENTRY)
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
